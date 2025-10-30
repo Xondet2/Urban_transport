@@ -97,53 +97,86 @@ class UrbanTransportNetwork:
     
     def visualize_network(self):
         """Visualiza la red de transporte"""
-        plt.figure(figsize=(16, 10))
+        fig = plt.figure(figsize=(24, 12))
         
-        # Grafo no dirigido
-        plt.subplot(1, 2, 1)
-        pos = nx.spring_layout(self.graph, k=2, iterations=50, seed=42)
+        # Grafo no dirigido con layout circular
+        ax1 = plt.subplot(1, 3, 1)
+        pos_circular = nx.circular_layout(self.graph)
         
-        nx.draw(self.graph, pos, 
-                with_labels=True,
-                node_color='lightblue',
-                node_size=3000,
-                font_size=8,
-                font_weight='bold',
-                edge_color='gray',
-                width=2,
-                arrows=False)
+        degrees = dict(self.graph.degree())
+        node_sizes = [degrees[node] * 80 + 200 for node in self.graph.nodes()]
         
-        # Etiquetas de distancia
-        edge_labels = nx.get_edge_attributes(self.graph, 'distance')
-        edge_labels = {k: f"{v}km" for k, v in edge_labels.items()}
-        nx.draw_networkx_edge_labels(self.graph, pos, edge_labels, font_size=7)
+        nx.draw_networkx_edges(self.graph, pos_circular,
+                              edge_color='gray',
+                              width=1,
+                              alpha=0.4)
         
-        plt.title("Red de Transporte Urbano\n(Rutas Bidireccionales)", 
-                 fontsize=14, fontweight='bold')
+        nx.draw_networkx_nodes(self.graph, pos_circular,
+                              node_color='lightblue',
+                              node_size=node_sizes,
+                              edgecolors='black',
+                              linewidths=2)
+        
+        nx.draw_networkx_labels(self.graph, pos_circular,
+                               font_size=5,
+                               font_weight='bold')
+        
+        plt.title(f"Vista Circular\n{self.graph.number_of_edges()} Conexiones", 
+                 fontsize=11, fontweight='bold')
+        plt.axis('off')
+        
+        # Grafo no dirigido con layout optimizado
+        ax2 = plt.subplot(1, 3, 2)
+        pos = nx.kamada_kawai_layout(self.graph)
+        
+        nx.draw_networkx_edges(self.graph, pos,
+                              edge_color='gray',
+                              width=1.5,
+                              alpha=0.6)
+        
+        nx.draw_networkx_nodes(self.graph, pos,
+                              node_color='lightblue',
+                              node_size=node_sizes,
+                              edgecolors='black',
+                              linewidths=2)
+        
+        nx.draw_networkx_labels(self.graph, pos,
+                               font_size=6,
+                               font_weight='bold')
+        
+        plt.title(f"Red de Transporte - No Dirigido\n{self.graph.number_of_nodes()} Paraderos", 
+                 fontsize=11, fontweight='bold')
+        plt.axis('off')
         
         # Grafo dirigido
-        plt.subplot(1, 2, 2)
-        pos2 = nx.spring_layout(self.directed_graph, k=2, iterations=50, seed=42)
+        ax3 = plt.subplot(1, 3, 3)
+        pos2 = nx.kamada_kawai_layout(self.directed_graph)
         
-        nx.draw(self.directed_graph, pos2,
-                with_labels=True,
-                node_color='lightcoral',
-                node_size=3000,
-                font_size=8,
-                font_weight='bold',
-                edge_color='darkred',
-                width=2,
-                arrows=True,
-                arrowsize=20,
-                arrowstyle='->')
+        degrees2 = dict(self.directed_graph.degree())
+        node_sizes2 = [degrees2[node] * 80 + 200 for node in self.directed_graph.nodes()]
         
-        # Etiquetas de tiempo
-        edge_labels2 = nx.get_edge_attributes(self.directed_graph, 'time')
-        edge_labels2 = {k: f"{v}min" for k, v in edge_labels2.items()}
-        nx.draw_networkx_edge_labels(self.directed_graph, pos2, edge_labels2, font_size=7)
+        nx.draw_networkx_edges(self.directed_graph, pos2,
+                              edge_color='darkred',
+                              width=1.5,
+                              alpha=0.5,
+                              arrows=True,
+                              arrowsize=12,
+                              arrowstyle='->',
+                              connectionstyle='arc3,rad=0.1')
         
-        plt.title("Red de Transporte Urbano\n(Rutas con Tiempo de Viaje)", 
-                 fontsize=14, fontweight='bold')
+        nx.draw_networkx_nodes(self.directed_graph, pos2,
+                              node_color='lightcoral',
+                              node_size=node_sizes2,
+                              edgecolors='darkred',
+                              linewidths=2)
+        
+        nx.draw_networkx_labels(self.directed_graph, pos2,
+                               font_size=6,
+                               font_weight='bold')
+        
+        plt.title(f"Red de Transporte - Dirigido\n{self.directed_graph.number_of_edges()} Rutas", 
+                 fontsize=11, fontweight='bold')
+        plt.axis('off')
         
         plt.tight_layout()
         plt.savefig('red_transporte_pasto.png', dpi=300, bbox_inches='tight')
@@ -162,7 +195,7 @@ def main():
     
     # Cargar rutas desde archivo
     try:
-        system.load_routes_from_file('dat.txt')
+        system.load_routes_from_file('data.txt')
         print("Rutas cargadas correctamente desde 'data.txt'")
     except FileNotFoundError:
         print("Archivo 'data.txt' no encontrado")
